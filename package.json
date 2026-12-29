@@ -1,0 +1,1 @@
+{"description":"一个可自托管的 AI 角色扮演陪伴应用：陌生人开局、亲密度系统、记忆、日记、每日状态与可选穿搭生图。BYOK，兼容 OpenAI 格式接口。","engines":{"node":">=18"},"keywords":["ai-companion","roleplay","chatbot","byok","self-hosted"],"license":"MIT","main":"server.js","name":"roleplay-companion","scripts":{"dev":"node --watch server.js","start":"node server.js","test":"node test/smoke.js"},"type":"commonjs","version":"0.1.0"}

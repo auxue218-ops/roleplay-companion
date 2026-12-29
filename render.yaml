@@ -1,0 +1,31 @@
+# Render 一键部署蓝图（Blueprint）
+# 在 Render 里选择 New > Blueprint，连接本仓库即可；或点 README 里的 Deploy to Render 按钮。
+# 环境变量都可留空先跑演示模式，之后在 Render 控制台 Environment 里补填自己的 Key。
+services:
+  - type: web
+    name: roleplay-companion
+    runtime: node
+    plan: free
+    buildCommand: echo "zero-dependency project, nothing to build"
+    startCommand: npm start
+    envVars:
+      # 聊天模型（BYOK，兼容 OpenAI 格式接口；留空 = 演示模式）
+      - key: LLM_API_KEY
+        sync: false
+      - key: LLM_BASE_URL
+        value: https://api.siliconflow.cn/v1
+      - key: LLM_MODEL
+        value: Qwen/Qwen3-8B
+      # 每日穿搭生图（可选；留空则不启用）
+      - key: IMAGE_API_KEY
+        sync: false
+      - key: IMAGE_BASE_URL
+        value: https://api.siliconflow.cn/v1
+      - key: IMAGE_MODEL
+        value: Tongyi-MAI/Z-Image-Turbo
+      # 角色卡与成人尺度开关（gentle=含蓄默认 / open=气氛到位可展开）
+      - key: CHARACTER_FILE
+        value: characters/lin-wanqing.json
+      - key: CONTENT_SCALE
+        value: gentle
+      # 注意：PORT 由 Render 自动注入，不要手动设置

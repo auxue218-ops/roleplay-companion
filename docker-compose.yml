@@ -1,0 +1,17 @@
+# 一键启动：docker compose up -d
+# 没有 .env 也能启动（演示模式）；想接真实模型，复制 .env.example 为 .env 填入自己的 Key 后重启。
+services:
+  roleplay-companion:
+    build: .
+    container_name: roleplay-companion
+    restart: unless-stopped
+    ports:
+      - "3000:3000"
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      PORT: 3000
+    volumes:
+      # 数据持久化：聊天记录、亲密度、记忆、日记、穿搭图都存在这里
+      - ./data:/app/data

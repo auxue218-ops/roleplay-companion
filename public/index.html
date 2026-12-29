@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>角色扮演陪伴</title>
+<style>
+  :root{
+    --bg:#f6f1ea; --card:#fffdf9; --ink:#2b2320; --muted:#8a7a70;
+    --accent:#9c3d54; --accent2:#c98a5e; --line:#eadfd2;
+    --bubble-me:#9c3d54; --bubble-her:#ffffff;
+  }
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent}
+  body{margin:0;font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;background:linear-gradient(180deg,#f9f3ec,#f1e6da);color:var(--ink)}
+  .wrap{max-width:760px;margin:0 auto;padding:16px 14px 110px}
+  header{display:flex;gap:14px;align-items:center;padding:8px 2px 14px}
+  .avatar{width:62px;height:62px;border-radius:50%;flex:none;display:flex;align-items:center;justify-content:center;
+    background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;font-size:26px;font-weight:600;box-shadow:0 6px 18px rgba(156,61,84,.35)}
+  h1{font-size:22px;margin:0}
+  .tagline{color:var(--muted);font-size:13px;margin-top:3px}
+  .stage{display:inline-block;margin-top:6px;padding:2px 10px;border-radius:999px;background:#f3e2d8;color:var(--accent);font-size:12px;font-weight:600}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;margin-bottom:14px;box-shadow:0 4px 16px rgba(90,60,40,.06)}
+  .card h2{font-size:15px;margin:0 0 10px;color:var(--accent)}
+  .bar{height:10px;background:#f0e4d6;border-radius:999px;overflow:hidden}
+  .bar>i{display:block;height:100%;background:linear-gradient(90deg,var(--accent2),var(--accent));border-radius:999px;transition:width .6s}
+  .meta{display:flex;justify-content:space-between;color:var(--muted);font-size:12px;margin-top:6px}
+  .daily{display:grid;grid-template-columns:1fr;gap:12px}
+  @media(min-width:560px){.daily{grid-template-columns:220px 1fr}}
+  .outfit-img{width:100%;aspect-ratio:3/4;object-fit:cover;border-radius:14px;background:linear-gradient(160deg,#e9d8c8,#d9bfa8);
+    display:flex;align-items:center;justify-content:center;color:#7c6656;font-size:13px;text-align:center;padding:14px}
+  img.outfit-img{padding:0}
+  .kv{font-size:14px;line-height:1.9}
+  .kv b{color:var(--accent);font-weight:600;margin-right:6px}
+  .scenes{display:flex;flex-wrap:wrap;gap:8px}
+  .chip{border:1px solid var(--line);background:#fff;border-radius:999px;padding:7px 14px;font-size:13px;cursor:pointer;color:var(--ink)}
+  .chip.active{background:var(--accent);color:#fff;border-color:var(--accent)}
+  .chip.locked{opacity:.45;cursor:not-allowed}
+  #chat{display:flex;flex-direction:column;gap:10px;min-height:180px}
+  .msg{max-width:82%;padding:10px 14px;border-radius:16px;line-height:1.65;font-size:15px;white-space:pre-wrap;word-break:break-word}
+  .msg.her{align-self:flex-start;background:var(--bubble-her);border:1px solid var(--line);border-bottom-left-radius:4px}
+  .msg.me{align-self:flex-end;background:var(--bubble-me);color:#fff;border-bottom-right-radius:4px}
+  .empty{color:var(--muted);text-align:center;padding:26px 10px;font-size:14px;line-height:1.8}
+  .composer{position:fixed;left:0;right:0;bottom:0;background:rgba(255,253,249,.92);backdrop-filter:blur(8px);border-top:1px solid var(--line);padding:10px 14px calc(10px + env(safe-area-inset-bottom))}
+  .composer-in{max-width:760px;margin:0 auto;display:flex;gap:10px}
+  textarea{flex:1;border:1px solid var(--line);border-radius:14px;padding:11px 14px;font-size:15px;resize:none;height:46px;font-family:inherit;background:#fff}
+  button.send{background:var(--accent);color:#fff;border:none;border-radius:14px;padding:0 22px;font-size:15px;cursor:pointer}
+  button.send:disabled{opacity:.5}
+  .tabs{display:flex;gap:8px;margin-bottom:10px}
+  .tabs button{border:none;background:#f3e9dd;border-radius:999px;padding:6px 16px;font-size:13px;cursor:pointer;color:var(--ink)}
+  .tabs button.active{background:var(--accent);color:#fff}
+  .list{font-size:14px;line-height:1.9;color:#4a3d36}
+  .list .date{color:var(--muted);font-size:12px;margin-right:8px}
+  .notice{background:#fdf3e3;border:1px solid #f0dcb8;color:#8a6a2f;border-radius:12px;padding:10px 14px;font-size:13px;margin-bottom:14px;line-height:1.6}
+  .row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+  .ghost{border:1px solid var(--line);background:#fff;border-radius:999px;padding:7px 14px;font-size:13px;cursor:pointer}
+  .toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);background:#2b2320;color:#fff;padding:9px 18px;border-radius:999px;font-size:13px;opacity:0;pointer-events:none;transition:opacity .3s;max-width:88vw;text-align:center}
+  .toast.show{opacity:.94}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="avatar" id="avatar">晚</div>
+    <div>
+      <h1 id="name">加载中…</h1>
+      <div class="tagline" id="tagline"></div>
+      <span class="stage" id="stage"></span>
+    </div>
+  </header>
+
+  <div class="notice" id="demoNotice" style="display:none">当前是演示模式（未配置 LLM_API_KEY），回复为本地模拟。复制 <code>.env.example</code> 为 <code>.env</code> 并填入你自己的 Key 后重启，即可接入真实模型。</div>
+
+  <section class="card">
+    <h2>关系进展</h2>
+    <div class="bar"><i id="intimacyBar" style="width:0%"></i></div>
+    <div class="meta"><span id="intimacyText">亲密度 0 / 100</span><span id="moodText"></span></div>
+  </section>
+
+  <section class="card">
+    <h2>她今天</h2>
+    <div class="daily">
+      <div id="outfitBox"><div class="outfit-img" id="outfitPlaceholder">今日穿搭图<br>（配置生图 Key 后可生成）</div></div>
+      <div class="kv" id="dailyKv"></div>
+    </div>
+    <div class="row" style="margin-top:12px">
+      <button class="ghost" id="genImgBtn" style="display:none">生成今日穿搭图</button>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>场景</h2>
+    <div class="scenes" id="scenes"></div>
+  </section>
+
+  <section class="card">
+    <h2>聊天</h2>
+    <div id="chat"><div class="empty">你们还不认识。<br>先打个招呼吧，记住——她慢热，别一上来就油腻。</div></div>
+  </section>
+
+  <section class="card">
+    <div class="tabs">
+      <button id="tabMemory" class="active">她记得的事</button>
+      <button id="tabDiary">她的日记</button>
+      <button id="tabProfile">她的档案</button>
+    </div>
+    <div class="list" id="tabBody"></div>
+    <div class="row" style="margin-top:14px">
+      <button class="ghost" id="resetBtn">重置关系（回到陌生人）</button>
+    </div>
+  </section>
+</div>
+
+<div class="composer">
+  <div class="composer-in">
+    <textarea id="input" placeholder="跟她说点什么…" maxlength="1000"></textarea>
+    <button class="send" id="sendBtn">发送</button>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+let S = null, tab = 'memory';
+const $ = id => document.getElementById(id);
+function toast(msg){ const t=$('toast'); t.textContent=msg; t.classList.add('show'); setTimeout(()=>t.classList.remove('show'),2600); }
+async function api(path, body){
+  const res = await fetch(path, body ? {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)} : undefined);
+  const data = await res.json().catch(()=>({}));
+  if(!res.ok) throw new Error(data.error || ('请求失败 '+res.status));
+  return data;
+}
+function render(){
+  if(!S) return;
+  $('name').textContent = S.character.name + ' · ' + S.character.age + '岁';
+  $('avatar').textContent = S.character.name.slice(-1);
+  $('tagline').textContent = S.character.tagline;
+  $('stage').textContent = S.stage;
+  $('demoNotice').style.display = S.demoMode ? 'block' : 'none';
+  $('intimacyBar').style.width = S.intimacy + '%';
+  $('intimacyText').textContent = '亲密度 ' + S.intimacy + ' / 100';
+  $('moodText').textContent = '她的心情 ' + (S.moodScore>0?'+':'') + S.moodScore;
+  const d = S.daily;
+  $('dailyKv').innerHTML =
+    '<div><b>穿搭</b>'+d.outfit+'</div>' +
+    '<div><b>早餐</b>'+d.breakfast+'</div>' +
+    '<div><b>午餐</b>'+d.lunch+'</div>' +
+    '<div><b>晚餐</b>'+d.dinner+'</div>' +
+    '<div><b>状态</b>'+d.mood+'</div>' +
+    '<div><b>在忙</b>'+d.activity+'</div>';
+  if(S.outfitImage){
+    $('outfitBox').innerHTML = '<img class="outfit-img" src="'+S.outfitImage+'" alt="今日穿搭">';
+    $('genImgBtn').style.display = 'none';
+  } else {
+    $('genImgBtn').style.display = S.imageEnabled ? 'inline-block' : 'none';
+  }
+  $('scenes').innerHTML = S.scenes.map(s =>
+    '<button class="chip '+(s.id===S.scene?'active':'')+(s.unlocked?'':' locked')+'" data-scene="'+s.id+'">'
+    + s.name + (s.unlocked?'':' · 亲密度'+s.unlockAt+'解锁') + '</button>').join('');
+  document.querySelectorAll('[data-scene]').forEach(b => b.onclick = () => switchScene(b.dataset.scene));
+  const chat = $('chat');
+  if(S.messages.length){
+    chat.innerHTML = S.messages.map(m =>
+      '<div class="msg '+(m.role==='user'?'me':'her')+'">'+escapeHtml(m.content)+'</div>').join('');
+    chat.lastElementChild.scrollIntoView({behavior:'smooth',block:'nearest'});
+  }
+  renderTab();
+}
+function escapeHtml(s){ return s.replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+function renderTab(){
+  ['memory','diary','profile'].forEach(t => $('tab'+t[0].toUpperCase()+t.slice(1)).classList.toggle('active', tab===t));
+  const body = $('tabBody');
+  if(tab==='memory'){
+    body.innerHTML = S.memories.length ? S.memories.map(m=>'<div>· '+escapeHtml(m.text)+'</div>').join('') : '她还什么都没记住。多聊聊，重要的事她会记下来。';
+  } else if(tab==='diary'){
+    body.innerHTML = S.diary.length ? S.diary.slice().reverse().map(d=>'<div><span class="date">'+d.date+'</span>'+escapeHtml(d.text)+'</div>').join('') : '日记本还是空的。发生值得记的事时，她会写下来。';
+  } else {
+    const c = S.character;
+    body.innerHTML = '<div><b>外貌</b>　'+escapeHtml(c.appearance)+'</div>'
+      + '<div><b>背景</b>　'+escapeHtml(c.background)+'</div>'
+      + '<div><b>喜欢</b>　'+c.likes.join('、')+'</div>'
+      + '<div><b>讨厌</b>　'+c.dislikes.join('、')+'</div>';
+  }
+}
+async function load(){ S = await api('/api/state'); render(); }
+async function send(){
+  const text = $('input').value.trim();
+  if(!text) return;
+  $('input').value = ''; $('sendBtn').disabled = true;
+  S.messages.push({role:'user',content:text}); render();
+  try{
+    const r = await api('/api/chat', {text});
+    S = r.state; render();
+    if(r.intimacyDelta > 0) toast('亲密度 +' + r.intimacyDelta);
+    if(r.intimacyDelta < 0) toast('亲密度 ' + r.intimacyDelta + '，她有点不高兴');
+  }catch(e){ toast(e.message); await load(); }
+  $('sendBtn').disabled = false; $('input').focus();
+}
+async function switchScene(id){
+  try{ const r = await api('/api/scene', {sceneId:id}); S = r.state; render(); }
+  catch(e){ toast(e.message); }
+}
+$('sendBtn').onclick = send;
+$('input').addEventListener('keydown', e => { if(e.key==='Enter' && !e.shiftKey){ e.preventDefault(); send(); } });
+$('tabMemory').onclick = () => { tab='memory'; renderTab(); };
+$('tabDiary').onclick = () => { tab='diary'; renderTab(); };
+$('tabProfile').onclick = () => { tab='profile'; renderTab(); };
+$('genImgBtn').onclick = async () => {
+  $('genImgBtn').disabled = true; $('genImgBtn').textContent = '生成中，请稍候…';
+  try{ const r = await api('/api/outfit-image', {}); S = r.state; render(); toast('穿搭图生成好了'); }
+  catch(e){ toast(e.message); }
+  $('genImgBtn').disabled = false; $('genImgBtn').textContent = '生成今日穿搭图';
+};
+$('resetBtn').onclick = async () => {
+  if(!confirm('确定重置？聊天、记忆、日记和亲密度都会清空，回到陌生人开局。')) return;
+  const r = await api('/api/reset', {}); S = r.state;
+  $('chat').innerHTML = '<div class="empty">你们还不认识。<br>先打个招呼吧，记住——她慢热，别一上来就油腻。</div>';
+  render(); toast('已重置，你们重新认识吧');
+};
+load().catch(e => toast(e.message));
+</script>
+</body>
+</html>

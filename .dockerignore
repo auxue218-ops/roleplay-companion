@@ -1,0 +1,12 @@
+.git
+.env
+node_modules
+data/*.json
+data/*.png
+data/*.jpg
+data/*.jpeg
+data/*.webp
+docs
+test
+*.log
+.DS_Store
